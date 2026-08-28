@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1a1a2e">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Treino 12W">
+  <title>Treino 12 Semanas</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png" sizes="192x192">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f0f1a;
+      --surface: #1a1a2e;
+      --card: #16213e;
+      --accent: #e94560;
+      --accent2: #0f3460;
+      --green: #4caf50;
+      --yellow: #ffc107;
+      --blue: #2196f3;
+      --text: #eaeaea;
+      --muted: #8892a4;
+      --border: #2a2a4a;
+      --radius: 12px;
+    }
+
+    body {
+      font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-size: 15px;
+    }
+
+    /* ===== NAV ===== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      z-index: 100;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .nav-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 4px 6px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 10px;
+      cursor: pointer;
+      transition: color 0.2s;
+      gap: 4px;
+    }
+    .nav-btn.active { color: var(--accent); }
+    .nav-btn svg { width: 22px; height: 22px; }
+
+    /* ===== PAGES ===== */
+    .page { display: none; padding: 16px 16px 90px; }
+    .page.active { display: block; }
+
+    .page-header {
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .page-header h1 { font-size: 22px; font-weight: 700; }
+    .page-header p { font-size: 13px; color: rgba(255,255,255,0.8); margin-top: 4px; }
+
+    /* ===== CARDS ===== */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+    }
+
+    /* ===== WEEK SELECTOR ===== */
+    .week-selector {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .week-selector h2 { font-size: 18px; font-weight: 700; }
+    .week-badge {
+      background: var(--accent);
+      color: white;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .week-nav { display: flex; gap: 8px; }
+    .week-nav button {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 34px; height: 34px;
+      border-radius: 8px;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ===== DAY TABS ===== */
+    .day-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .day-tab {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 10px 4px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+    .day-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+    .day-tab span { display: block; font-size: 10px; font-weight: 400; margin-top: 2px; color: inherit; opacity: 0.8; }
+
+    /* ===== EXERCISE LIST ===== */
+    .exercise-item {
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .exercise-item.done { border-color: var(--green); background: rgba(76,175,80,0.08); }
+
+    .ex-check {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: none;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      margin-top: 2px;
+      transition: all 0.2s;
+    }
+    .exercise-item.done .ex-check {
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .ex-info { flex: 1; }
+    .ex-name { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+    .ex-details { font-size: 12px; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; }
+    .ex-tag {
+      background: var(--accent2);
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      color: var(--text);
+    }
+    .ex-tag.muscle { background: rgba(33,150,243,0.25); color: #90caf9; }
+    .ex-tag.sets { background: rgba(233,69,96,0.2); color: #f48fb1; }
+    .ex-tag.rest { background: rgba(255,193,7,0.2); color: #ffe082; }
+
+    .ex-obs { font-size: 11px; color: var(--muted); margin-top: 6px; font-style: italic; }
+
+    /* ===== PHASE BADGE ===== */
+    .phase-banner {
+      background: linear-gradient(90deg, var(--accent2), #1a4080);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .phase-icon { font-size: 28px; }
+    .phase-info h3 { font-size: 15px; font-weight: 700; }
+    .phase-info p { font-size: 12px; color: rgba(255,255,255,0.75); margin-top: 2px; }
+
+    /* ===== TIMER ===== */
+    .timer-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+    .timer-display {
+      font-size: 56px;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 2px;
+    }
+    .timer-label { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+    .timer-controls { display: flex; gap: 10px; justify-content: center; }
+    .btn {
+      padding: 12px 24px;
+      border-radius: 10px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-primary { background: var(--accent); color: white; }
+    .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn-green { background: var(--green); color: white; }
+
+    .rest-presets { display: flex; gap: 8px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+    .rest-preset {
+      padding: 6px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .rest-preset.active { background: var(--accent); border-color: var(--accent); }
+
+    /* ===== PROGRESS ===== */
+    .progress-bar-wrap {
+      background: var(--border);
+      border-radius: 8px;
+      height: 8px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .progress-bar {
+      height: 100%;
+      border-radius: 8px;
+      background: linear-gradient(90deg, var(--accent2), var(--accent));
+      transition: width 0.4s ease;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    .stat-value { font-size: 28px; font-weight: 700; color: var(--accent); }
+    .stat-label { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+    .week-dot {
+      aspect-ratio: 1;
+      border-radius: 4px;
+      background: var(--border);
+    }
+    .week-dot.done { background: var(--green); }
+    .week-dot.current { background: var(--accent); }
+
+    /* ===== NOTES ===== */
+    textarea {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 12px;
+      font-size: 14px;
+      resize: none;
+      font-family: inherit;
+      line-height: 1.5;
+    }
+    textarea:focus { outline: none; border-color: var(--accent); }
+
+    .save-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 14px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* ===== PROFILE ===== */
+    .profile-avatar {
+      width: 72px; height: 72px;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px;
+      margin: 0 auto 12px;
+    }
+    .profile-name { text-align: center; font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+    .profile-sub { text-align: center; font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+
+    .nutrition-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .nutrition-item:last-child { border-bottom: none; }
+    .nutrition-name { font-size: 14px; }
+    .nutrition-val { font-size: 14px; font-weight: 600; color: var(--accent); }
+
+    .tip-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    .tip-item:last-child { border-bottom: none; }
+    .tip-item strong { color: var(--text); }
+
+    /* ===== COMPLETED OVERLAY ===== */
+    .workout-complete {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+      padding: 30px;
+    }
+    .workout-complete.show { display: flex; }
+    .complete-icon { font-size: 64px; margin-bottom: 16px; }
+    .complete-title { font-size: 28px; font-weight: 800; color: var(--green); margin-bottom: 8px; }
+    .complete-sub { font-size: 15px; color: var(--muted); margin-bottom: 24px; line-height: 1.5; }
+
+    /* scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  </style>
+</head>
+<body>
+
+<!-- ===== PAGE: TREINO ===== -->
+<div class="page active" id="page-treino">
+  <div class="page-header">
+    <h1>💪 Programa 12 Semanas</h1>
+    <p id="header-sub">Seu treino de hoje está pronto!</p>
+  </div>
+
+  <div class="week-selector">
+    <div>
+      <div class="week-badge" id="current-week-badge">Semana 1</div>
+      <h2 id="phase-name" style="margin-top:6px">Fase 1 — Adaptação</h2>
+    </div>
+    <div class="week-nav">
+      <button onclick="changeWeek(-1)">‹</button>
+      <button onclick="changeWeek(1)">›</button>
+    </div>
+  </div>
+
+  <div class="phase-banner" id="phase-banner">
+    <div class="phase-icon" id="phase-icon">🌱</div>
+    <div class="phase-info">
+      <h3 id="phase-title">Fase 1: Adaptação (Sem. 1–4)</h3>
+      <p id="phase-desc">Retomada gradual, foco em técnica e mobilidade</p>
+    </div>
+  </div>
+
+  <div class="day-tabs" id="day-tabs">
+    <button class="day-tab active" onclick="selectDay(0)">A<span>Seg</span></button>
+    <button class="day-tab" onclick="selectDay(1)">B<span>Ter</span></button>
+    <button class="day-tab" onclick="selectDay(2)">C<span>Qui</span></button>
+    <button class="day-tab" onclick="selectDay(3)">D<span>Sex</span></button>
+  </div>
+
+  <div id="exercise-list"></div>
+
+  <button class="save-btn" onclick="finishWorkout()" id="finish-btn">✅ Concluir Treino do Dia</button>
+</div>
+
+<!-- ===== PAGE: TIMER ===== -->
+<div class="page" id="page-timer">
+  <div class="page-header">
+    <h1>⏱️ Cronômetro</h1>
+    <p>Controle seu descanso entre séries</p>
+  </div>
+
+  <div class="timer-card">
+    <div class="timer-label">TEMPO DE DESCANSO</div>
+    <div class="timer-display" id="timer-display">01:30</div>
+    <div class="rest-presets">
+      <button class="rest-preset active" onclick="setRest(60)">1 min</button>
+      <button class="rest-preset" onclick="setRest(90)">1:30</button>
+      <button class="rest-preset" onclick="setRest(120)">2 min</button>
+      <button class="rest-preset" onclick="setRest(180)">3 min</button>
+    </div>
+    <div class="timer-controls" style="margin-top:18px">
+      <button class="btn btn-primary" onclick="startTimer()" id="start-btn">▶ Iniciar</button>
+      <button class="btn btn-secondary" onclick="resetTimer()">↺ Reset</button>
+    </div>
+  </div>
+
+  <div class="timer-card">
+    <div class="timer-label">CRONÔMETRO DO TREINO</div>
+    <div class="timer-display" id="workout-timer">00:00</div>
+    <div class="timer-controls" style="margin-top:12px">
+      <button class="btn btn-green" onclick="toggleWorkoutTimer()" id="workout-start-btn">▶ Iniciar</button>
+      <button class="btn btn-secondary" onclick="resetWorkoutTimer()">↺ Reset</button>
+    </div>
+    <div style="margin-top:12px; font-size:13px; color:var(--muted); text-align:center">
+      Meta: 45 minutos por sessão
+    </div>
+    <div class="progress-bar-wrap" style="margin-top:8px">
+      <div class="progress-bar" id="workout-progress" style="width:0%"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PAGE: PROGRESSO ===== -->
+<div class="page" id="page-progresso">
+  <div class="page-header">
+    <h1>📊 Meu Progresso</h1>
+    <p>Acompanhe sua evolução nas 12 semanas</p>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-box">
+      <div class="stat-value" id="stat-total">0</div>
+      <div class="stat-label">Treinos feitos</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value" id="stat-streak">0</div>
+      <div class="stat-label">Sequência atual</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value" id="stat-week">1</div>
+      <div class="stat-label">Semana atual</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value" id="stat-pct">0%</div>
+      <div class="stat-label">Progresso total</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Progresso do Programa</div>
+    <div style="display:flex; justify-content:space-between; margin-bottom:6px">
+      <span style="font-size:13px; color:var(--muted)" id="prog-label">0 de 48 treinos</span>
+      <span style="font-size:13px; font-weight:600" id="prog-pct-label">0%</span>
+    </div>
+    <div class="progress-bar-wrap" style="height:12px">
+      <div class="progress-bar" id="prog-bar" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Mapa de Treinos (12 Semanas × 4 dias)</div>
+    <div class="week-grid" id="workout-map" style="grid-template-columns: repeat(12,1fr); gap:4px">
+    </div>
+    <div style="display:flex; gap:12px; margin-top:10px; font-size:11px; color:var(--muted)">
+      <span><span style="display:inline-block;width:10px;height:10px;background:var(--green);border-radius:2px;margin-right:4px"></span>Feito</span>
+      <span><span style="display:inline-block;width:10px;height:10px;background:var(--accent);border-radius:2px;margin-right:4px"></span>Atual</span>
+      <span><span style="display:inline-block;width:10px;height:10px;background:var(--border);border-radius:2px;margin-right:4px"></span>Pendente</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📝 Minhas Anotações</div>
+    <textarea id="notes-area" rows="5" placeholder="Anote seu peso, medidas, como se sentiu no treino..."></textarea>
+    <button class="save-btn" onclick="saveNotes()">💾 Salvar Anotações</button>
+  </div>
+</div>
+
+<!-- ===== PAGE: INFO ===== -->
+<div class="page" id="page-info">
+  <div class="page-header">
+    <h1>📋 Guia Completo</h1>
+    <p>Nutrição, dicas e estrutura do programa</p>
+  </div>
+
+  <div class="card">
+    <div class="section-title">🗓️ Estrutura das 12 Semanas</div>
+    <div class="tip-item"><strong>Fase 1 – Adaptação (Sem. 1–4):</strong> Volume baixo, séries de 3×12, cargas leves a moderadas. Foco em aprender o movimento e readaptar os músculos e articulações.</div>
+    <div class="tip-item"><strong>Fase 2 – Desenvolvimento (Sem. 5–8):</strong> Volume médio, séries de 4×10, cargas moderadas. Começa a progressão de carga semana a semana.</div>
+    <div class="tip-item"><strong>Fase 3 – Intensificação (Sem. 9–12):</strong> Volume alto, séries de 4×8–10, cargas pesadas. Treinos mais intensos com foco em ganho de força e hipertrofia.</div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">🍽️ Alimentação para Recomposição</div>
+    <div class="tip-item"><strong>Proteína:</strong> 2g por kg de peso corporal. Frango, ovos, atum, whey, carne vermelha magra.</div>
+    <div class="tip-item"><strong>Carboidratos:</strong> Priorize pré e pós-treino. Arroz integral, batata-doce, aveia, macarrão.</div>
+    <div class="tip-item"><strong>Gorduras boas:</strong> Azeite, abacate, castanhas. Essenciais para hormônios e recuperação.</div>
+    <div class="tip-item"><strong>Déficit calórico:</strong> Redução de 300–400 kcal/dia para perda de gordura sem sacrificar músculo.</div>
+    <div class="tip-item"><strong>Hidratação:</strong> No mínimo 3 litros de água por dia. Mais nos dias de treino.</div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">💡 Dicas Importantes</div>
+    <div class="tip-item"><strong>Aquecimento:</strong> 5 min de esteira leve + mobilidade articular antes de cada treino.</div>
+    <div class="tip-item"><strong>Progressão:</strong> Aumente 2,5kg quando conseguir fazer todas as séries com boa técnica.</div>
+    <div class="tip-item"><strong>Descanso:</strong> Durma 7–8h por noite. O músculo cresce durante o sono, não na academia.</div>
+    <div class="tip-item"><strong>Técnica &gt; Carga:</strong> Especialmente nas primeiras semanas. Nada de ego na academia.</div>
+    <div class="tip-item"><strong>Dias de descanso:</strong> Faça caminhada de 30min nos dias sem treino para acelerar recuperação e queima de gordura.</div>
+    <div class="tip-item"><strong>Suplementação básica:</strong> Creatina 3–5g/dia, Whey pós-treino (se necessário complementar proteína).</div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">📐 Splits dos 4 Dias</div>
+    <div class="tip-item"><strong>Treino A:</strong> Peito + Tríceps + Ombro anterior</div>
+    <div class="tip-item"><strong>Treino B:</strong> Costas + Bíceps + Ombro posterior</div>
+    <div class="tip-item"><strong>Treino C:</strong> Pernas (Quad + Glúteo + Panturrilha)</div>
+    <div class="tip-item"><strong>Treino D:</strong> Pernas (Post. coxa + Glúteo) + Core</div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">🔄 Divisão Semanal Sugerida</div>
+    <div class="nutrition-item"><div class="nutrition-name">Segunda</div><div class="nutrition-val">Treino A</div></div>
+    <div class="nutrition-item"><div class="nutrition-name">Terça</div><div class="nutrition-val">Treino B</div></div>
+    <div class="nutrition-item"><div class="nutrition-name">Quarta</div><div class="nutrition-val">Descanso ativo</div></div>
+    <div class="nutrition-item"><div class="nutrition-name">Quinta</div><div class="nutrition-val">Treino C</div></div>
+    <div class="nutrition-item"><div class="nutrition-name">Sexta</div><div class="nutrition-val">Treino D</div></div>
+    <div class="nutrition-item"><div class="nutrition-name">Sáb/Dom</div><div class="nutrition-val">Descanso total</div></div>
+  </div>
+</div>
+
+<!-- COMPLETION OVERLAY -->
+<div class="workout-complete" id="complete-overlay">
+  <div class="complete-icon">🎉</div>
+  <div class="complete-title">Treino Concluído!</div>
+  <div class="complete-sub" id="complete-sub">Excelente trabalho! Você está mais perto do seu objetivo. Descanse bem e volte mais forte!</div>
+  <button class="btn btn-green" style="width:100%; padding:16px; font-size:16px" onclick="closeComplete()">👊 Fechar</button>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="showPage('treino', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4v16M18 4v16M6 12h12"/></svg>
+    Treino
+  </button>
+  <button class="nav-btn" onclick="showPage('timer', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12,6 12,12 15,15"/></svg>
+    Timer
+  </button>
+  <button class="nav-btn" onclick="showPage('progresso', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg>
+    Progresso
+  </button>
+  <button class="nav-btn" onclick="showPage('info', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    Guia
+  </button>
+</nav>
+
+<script>
+// ============================================================
+// DATA — PROGRAMA COMPLETO 12 SEMANAS
+// ============================================================
+
+const PHASES = [
+  { weeks: [1,2,3,4],   icon: '🌱', name: 'Fase 1: Adaptação',      desc: 'Retomada gradual, técnica e mobilidade',     sets: '3', reps: '12–15', rest: '60s' },
+  { weeks: [5,6,7,8],   icon: '🔥', name: 'Fase 2: Desenvolvimento', desc: 'Progressão de carga, volume crescente',       sets: '4', reps: '10–12', rest: '90s' },
+  { weeks: [9,10,11,12],icon: '⚡', name: 'Fase 3: Intensificação',  desc: 'Alta intensidade, foco em força e hipertrofia', sets: '4', reps: '8–10',  rest: '120s' }
+];
+
+// Each exercise: [name, muscle, obs]
+const WORKOUTS = {
+  A: { // Peito + Tríceps + Ombro
+    label: 'Peito/Tríceps',
+    days: ['A','Seg'],
+    exercises: [
+      ['Supino Reto com Barra', 'Peito', 'Desça a barra até o peito, não trave os cotovelos no topo'],
+      ['Crucifixo Inclinado', 'Peito', 'Movimento em arco, cotovelos levemente flexionados'],
+      ['Desenvolvimento com Halteres', 'Ombro', 'Neutro na descida, não deixe os cotovelos ultrapassarem os ombros'],
+      ['Elevação Lateral', 'Ombro', 'Cotovelos levemente flexionados, movimento controlado'],
+      ['Tríceps Pulley (Corda)', 'Tríceps', 'Cotovelos fixos ao lado do corpo, estenda completamente'],
+      ['Tríceps Testa com Halteres', 'Tríceps', 'Cotovelos apontados para o teto, não abra os cotovelos']
+    ]
+  },
+  B: { // Costas + Bíceps
+    label: 'Costas/Bíceps',
+    days: ['B','Ter'],
+    exercises: [
+      ['Remada Curvada com Barra', 'Costas', 'Puxe até o umbigo, cotovelos próximos ao corpo, costas neutras'],
+      ['Puxada Frontal (Lat Pulldown)', 'Costas', 'Puxe até o queixo, peito para cima, não balance o corpo'],
+      ['Remada Sentado na Polia', 'Costas', 'Não curve as costas ao puxar, escápulas juntas no final'],
+      ['Rosca Direta com Barra', 'Bíceps', 'Cotovelos fixos ao lado do corpo, sem balançar'],
+      ['Rosca Alternada com Halteres', 'Bíceps', 'Gire o pulso na subida (supinação), controle a descida'],
+      ['Face Pull', 'Ombro', 'Puxe até o nível dos olhos, cotovelos altos, ótimo para postura']
+    ]
+  },
+  C: { // Pernas Quadríceps
+    label: 'Pernas (Quad)',
+    days: ['C','Qui'],
+    exercises: [
+      ['Agachamento Livre', 'Pernas', 'Joelhos alinhados com os pés, desça até 90°, coluna neutra'],
+      ['Leg Press 45°', 'Pernas', 'Pés na largura dos ombros, não trave os joelhos no topo'],
+      ['Cadeira Extensora', 'Quadríceps', 'Controle a descida lentamente (excêntrico), evite dor no joelho'],
+      ['Afundo com Halteres', 'Glúteo', 'Passo longo, joelho traseiro quase toca o chão, tronco ereto'],
+      ['Panturrilha em Pé', 'Panturrilha', 'Amplitude total, segure 1 segundo no topo, desça lentamente'],
+      ['Abdome Infra (Elevação de Pernas)', 'Core', 'Pernas retas, controle total do movimento, não balance']
+    ]
+  },
+  D: { // Posterior + Core
+    label: 'Post./Core',
+    days: ['D','Sex'],
+    exercises: [
+      ['Stiff (Levantamento Terra Romano)', 'Posterior', 'Costas neutras, desça até sentir o alongamento, joelhos levemente flexionados'],
+      ['Flexora Deitada', 'Isquios', 'Amplitude máxima, controle na descida, quadril fixo no banco'],
+      ['Cadeira Abdutora', 'Glúteo', 'Movimento lento, esprema o glúteo no topo'],
+      ['Hip Thrust com Barra', 'Glúteo', 'Empurre com o calcanhar, esprema o glúteo no topo por 1 segundo'],
+      ['Prancha Abdominal', 'Core', 'Corpo alinhado, não deixe o quadril cair, respire normalmente'],
+      ['Russian Twist com Medicine Ball', 'Core', 'Gire o tronco, não só os braços, pés podem ficar no chão']
+    ]
+  }
+};
+
+// ============================================================
+// STATE
+// ============================================================
+let state = {
+  currentWeek: 1,
+  currentDay: 0, // 0=A, 1=B, 2=C, 3=D
+  completedWorkouts: [], // array of "week-day" strings
+  notes: '',
+  lastWorkoutDate: null
+};
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem('workout_state_v2');
+    if (saved) state = { ...state, ...JSON.parse(saved) };
+  } catch(e) {}
+}
+function saveState() {
+  localStorage.setItem('workout_state_v2', JSON.stringify(state));
+}
+
+// ============================================================
+// PHASE LOGIC
+// ============================================================
+function getPhase(week) {
+  if (week <= 4) return PHASES[0];
+  if (week <= 8) return PHASES[1];
+  return PHASES[2];
+}
+
+function getSetsReps(week) {
+  if (week <= 4)  return { sets: 3, reps: '12–15', rest: 60  };
+  if (week <= 8)  return { sets: 4, reps: '10–12', rest: 90  };
+  return             { sets: 4, reps: '8–10',  rest: 120 };
+}
+
+// ============================================================
+// RENDER EXERCISES
+// ============================================================
+const dayKeys = ['A','B','C','D'];
+
+function renderExercises() {
+  const dayKey = dayKeys[state.currentDay];
+  const workout = WORKOUTS[dayKey];
+  const { sets, reps, rest } = getSetsReps(state.currentWeek);
+  const wKey = `${state.currentWeek}-${state.currentDay}`;
+  const isDone = state.completedWorkouts.includes(wKey);
+
+  const list = document.getElementById('exercise-list');
+  list.innerHTML = '';
+
+  workout.exercises.forEach((ex, i) => {
+    const exKey = `${wKey}-${i}`;
+    const exDone = isDone || (state.checkedExercises || {})[exKey];
+
+    const div = document.createElement('div');
+    div.className = 'exercise-item' + (exDone ? ' done' : '');
+    div.id = 'ex-' + i;
+
+    // Progressive overload note
+    let progressNote = '';
+    if (state.currentWeek > 1) {
+      progressNote = `<div class="ex-obs">📈 Semana ${state.currentWeek}: Tente aumentar a carga em relação à semana anterior</div>`;
+    }
+
+    div.innerHTML = `
+      <button class="ex-check" onclick="toggleExercise(${i})" title="Marcar como feito">
+        ${exDone ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20,6 9,17 4,12"/></svg>' : ''}
+      </button>
+      <div class="ex-info">
+        <div class="ex-name">${ex[0]}</div>
+        <div class="ex-details">
+          <span class="ex-tag muscle">💪 ${ex[1]}</span>
+          <span class="ex-tag sets">📊 ${sets}×${reps}</span>
+          <span class="ex-tag rest">⏱️ ${rest}s desc.</span>
+        </div>
+        <div class="ex-obs">${ex[2]}</div>
+        ${progressNote}
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function toggleExercise(i) {
+  if (!state.checkedExercises) state.checkedExercises = {};
+  const dayKey = dayKeys[state.currentDay];
+  const wKey = `${state.currentWeek}-${state.currentDay}`;
+  const exKey = `${wKey}-${i}`;
+  state.checkedExercises[exKey] = !state.checkedExercises[exKey];
+  saveState();
+  renderExercises();
+}
+
+// ============================================================
+// WEEK / DAY SELECTION
+// ============================================================
+function changeWeek(delta) {
+  state.currentWeek = Math.min(12, Math.max(1, state.currentWeek + delta));
+  saveState();
+  updateWeekUI();
+  renderExercises();
+}
+
+function selectDay(idx) {
+  state.currentDay = idx;
+  document.querySelectorAll('.day-tab').forEach((btn, i) => {
+    btn.classList.toggle('active', i === idx);
+  });
+  saveState();
+  renderExercises();
+}
+
+function updateWeekUI() {
+  const phase = getPhase(state.currentWeek);
+  document.getElementById('current-week-badge').textContent = `Semana ${state.currentWeek}`;
+  document.getElementById('phase-name').textContent = phase.name;
+  document.getElementById('phase-icon').textContent = phase.icon;
+  document.getElementById('phase-title').textContent = phase.name;
+  document.getElementById('phase-desc').textContent = phase.desc;
+}
+
+// ============================================================
+// FINISH WORKOUT
+// ============================================================
+function finishWorkout() {
+  const wKey = `${state.currentWeek}-${state.currentDay}`;
+  if (!state.completedWorkouts.includes(wKey)) {
+    state.completedWorkouts.push(wKey);
+  }
+  saveState();
+  renderExercises();
+  updateProgress();
+
+  const dayKey = dayKeys[state.currentDay];
+  const workout = WORKOUTS[dayKey];
+  const sub = document.getElementById('complete-sub');
+  sub.textContent = `Treino ${dayKey} – ${workout.label} da Semana ${state.currentWeek} registrado! Continue assim e você vai chegar lá! 💪`;
+  document.getElementById('complete-overlay').classList.add('show');
+}
+
+function closeComplete() {
+  document.getElementById('complete-overlay').classList.remove('show');
+}
+
+// ============================================================
+// PROGRESS
+// ============================================================
+function updateProgress() {
+  const total = state.completedWorkouts.length;
+  const maxWorkouts = 48; // 12 weeks × 4 days
+  const pct = Math.round((total / maxWorkouts) * 100);
+
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-week').textContent = state.currentWeek;
+  document.getElementById('stat-pct').textContent = pct + '%';
+  document.getElementById('prog-label').textContent = `${total} de ${maxWorkouts} treinos`;
+  document.getElementById('prog-pct-label').textContent = pct + '%';
+  document.getElementById('prog-bar').style.width = pct + '%';
+
+  // Streak
+  let streak = 0;
+  for (let w = state.currentWeek; w >= 1; w--) {
+    let weekDone = 0;
+    for (let d = 0; d < 4; d++) {
+      if (state.completedWorkouts.includes(`${w}-${d}`)) weekDone++;
+    }
+    if (weekDone > 0) streak++;
+    else break;
+  }
+  document.getElementById('stat-streak').textContent = streak;
+
+  // Map
+  const map = document.getElementById('workout-map');
+  map.innerHTML = '';
+  map.style.gridTemplateColumns = 'repeat(12,1fr)';
+  for (let w = 1; w <= 12; w++) {
+    const col = document.createElement('div');
+    col.style.cssText = 'display:flex;flex-direction:column;gap:3px;align-items:center';
+    const wLabel = document.createElement('div');
+    wLabel.style.cssText = 'font-size:9px;color:var(--muted);margin-bottom:2px';
+    wLabel.textContent = 'S' + w;
+    col.appendChild(wLabel);
+    for (let d = 0; d < 4; d++) {
+      const dot = document.createElement('div');
+      dot.className = 'week-dot';
+      dot.style.cssText = 'width:100%;height:10px;border-radius:2px';
+      const key = `${w}-${d}`;
+      if (state.completedWorkouts.includes(key)) {
+        dot.style.background = 'var(--green)';
+      } else if (w === state.currentWeek && d === state.currentDay) {
+        dot.style.background = 'var(--accent)';
+      }
+      col.appendChild(dot);
+    }
+    map.appendChild(col);
+  }
+}
+
+// ============================================================
+// NOTES
+// ============================================================
+function saveNotes() {
+  state.notes = document.getElementById('notes-area').value;
+  saveState();
+  showToast('Anotações salvas! ✅');
+}
+
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.style.cssText = 'position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--green);color:white;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:600;z-index:300;animation:fadeOut 2.5s forwards';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2500);
+}
+
+// ============================================================
+// TIMER
+// ============================================================
+let restTime = 90;
+let restRemaining = 90;
+let restInterval = null;
+let restRunning = false;
+
+let workoutSeconds = 0;
+let workoutInterval = null;
+let workoutRunning = false;
+
+function setRest(secs) {
+  restTime = secs;
+  restRemaining = secs;
+  document.querySelectorAll('.rest-preset').forEach(b => {
+    b.classList.toggle('active', parseInt(b.textContent) === secs || b.textContent.includes(secs == 60 ? '1 min' : (secs == 90 ? '1:30' : (secs == 120 ? '2 min' : '3 min'))));
+  });
+  updateTimerDisplay();
+  if (restRunning) { clearInterval(restInterval); restRunning = false; document.getElementById('start-btn').textContent = '▶ Iniciar'; }
+}
+
+function startTimer() {
+  if (restRunning) {
+    clearInterval(restInterval);
+    restRunning = false;
+    document.getElementById('start-btn').textContent = '▶ Iniciar';
+    return;
+  }
+  restRunning = true;
+  document.getElementById('start-btn').textContent = '⏸ Pausar';
+  restInterval = setInterval(() => {
+    restRemaining--;
+    updateTimerDisplay();
+    if (restRemaining <= 0) {
+      clearInterval(restInterval);
+      restRunning = false;
+      document.getElementById('start-btn').textContent = '▶ Iniciar';
+      restRemaining = restTime;
+      updateTimerDisplay();
+      if ('vibrate' in navigator) navigator.vibrate([200, 100, 200]);
+      showToast('⏰ Fim do descanso! Próxima série!');
+    }
+  }, 1000);
+}
+
+function resetTimer() {
+  clearInterval(restInterval);
+  restRunning = false;
+  restRemaining = restTime;
+  document.getElementById('start-btn').textContent = '▶ Iniciar';
+  updateTimerDisplay();
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(restRemaining / 60).toString().padStart(2,'0');
+  const s = (restRemaining % 60).toString().padStart(2,'0');
+  document.getElementById('timer-display').textContent = `${m}:${s}`;
+}
+
+function toggleWorkoutTimer() {
+  if (workoutRunning) {
+    clearInterval(workoutInterval);
+    workoutRunning = false;
+    document.getElementById('workout-start-btn').textContent = '▶ Continuar';
+  } else {
+    workoutRunning = true;
+    document.getElementById('workout-start-btn').textContent = '⏸ Pausar';
+    workoutInterval = setInterval(() => {
+      workoutSeconds++;
+      const m = Math.floor(workoutSeconds / 60).toString().padStart(2,'0');
+      const s = (workoutSeconds % 60).toString().padStart(2,'0');
+      document.getElementById('workout-timer').textContent = `${m}:${s}`;
+      const pct = Math.min(100, (workoutSeconds / 2700) * 100); // 45min = 2700s
+      document.getElementById('workout-progress').style.width = pct + '%';
+      if (workoutSeconds === 2700) {
+        if ('vibrate' in navigator) navigator.vibrate([300, 100, 300, 100, 300]);
+        showToast('🏁 45 minutos! Ótimo treino!');
+      }
+    }, 1000);
+  }
+}
+
+function resetWorkoutTimer() {
+  clearInterval(workoutInterval);
+  workoutRunning = false;
+  workoutSeconds = 0;
+  document.getElementById('workout-timer').textContent = '00:00';
+  document.getElementById('workout-progress').style.width = '0%';
+  document.getElementById('workout-start-btn').textContent = '▶ Iniciar';
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  btn.classList.add('active');
+  if (name === 'progresso') {
+    updateProgress();
+    document.getElementById('notes-area').value = state.notes || '';
+  }
+}
+
+// ============================================================
+// INIT
+// ============================================================
+loadState();
+updateWeekUI();
+renderExercises();
+updateProgress();
+
+// CSS animation for toast
+const style = document.createElement('style');
+style.textContent = '@keyframes fadeOut { 0%{opacity:1;transform:translateX(-50%) translateY(0)} 70%{opacity:1} 100%{opacity:0;transform:translateX(-50%) translateY(-10px)} }';
+document.head.appendChild(style);
+
+// Register Service Worker (PWA offline support)
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
